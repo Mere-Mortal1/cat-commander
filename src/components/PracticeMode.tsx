@@ -64,14 +64,16 @@ export default function PracticeMode({ questions, onComplete, onExit }: Practice
   const handleNext = () => {
     if (isLastQuestion) {
       // Save session
+      const correctCount = attempts.filter(a => a.isCorrect).length;
+      const totalTime = attempts.reduce((sum, a) => sum + a.timeSpent, 0);
       const session = {
         id: Date.now().toString(),
         topic: currentQuestion.topic,
         questions: attempts,
         startTime: sessionStartTime,
         endTime: new Date().toISOString(),
-        totalAccuracy: (attempts.filter(a => a.isCorrect).length / attempts.length) * 100,
-        averageTime: attempts.reduce((sum, a) => sum + a.timeSpent, 0) / attempts.length,
+        totalAccuracy: attempts.length > 0 ? (correctCount / attempts.length) * 100 : 0,
+        averageTime: attempts.length > 0 ? totalTime / attempts.length : 0,
       };
       storage.addSession(session);
       onComplete();
@@ -94,14 +96,16 @@ export default function PracticeMode({ questions, onComplete, onExit }: Practice
 
   const handleExit = () => {
     if (attempts.length > 0) {
+      const correctCount = attempts.filter(a => a.isCorrect).length;
+      const totalTime = attempts.reduce((sum, a) => sum + a.timeSpent, 0);
       const session = {
         id: Date.now().toString(),
         topic: currentQuestion.topic,
         questions: attempts,
         startTime: sessionStartTime,
         endTime: new Date().toISOString(),
-        totalAccuracy: (attempts.filter(a => a.isCorrect).length / attempts.length) * 100,
-        averageTime: attempts.reduce((sum, a) => sum + a.timeSpent, 0) / attempts.length,
+        totalAccuracy: (correctCount / attempts.length) * 100,
+        averageTime: totalTime / attempts.length,
       };
       storage.addSession(session);
     }
