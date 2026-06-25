@@ -22,23 +22,35 @@ export default function AddMock({ onAdd }: AddMockProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
+    const varcScore = parseFloat(formData.varcScore);
+    const dilrScore = parseFloat(formData.dilrScore);
+    const qaScore = parseFloat(formData.qaScore);
+    const overallScore = parseFloat(formData.overallScore);
+    const percentile = parseFloat(formData.percentile);
+
+    if ([varcScore, dilrScore, qaScore, overallScore, percentile].some(n => isNaN(n) || !isFinite(n))) {
+      return;
+    }
+
     const mock: Omit<MockTest, 'id'> = {
       date: formData.date,
-      varcScore: parseFloat(formData.varcScore),
-      dilrScore: parseFloat(formData.dilrScore),
-      qaScore: parseFloat(formData.qaScore),
-      overallScore: parseFloat(formData.overallScore),
-      percentile: parseFloat(formData.percentile),
+      varcScore: Math.max(0, Math.min(100, varcScore)),
+      dilrScore: Math.max(0, Math.min(100, dilrScore)),
+      qaScore: Math.max(0, Math.min(100, qaScore)),
+      overallScore: Math.max(0, Math.min(300, overallScore)),
+      percentile: Math.max(0, Math.min(100, percentile)),
     };
 
     onAdd(mock);
     setFormData({
       date: new Date().toISOString().split('T')[0],
+      section: 'VARC',
       varcScore: '',
       dilrScore: '',
       qaScore: '',
       overallScore: '',
       percentile: '',
+      sectionalScore: '',
     });
   };
 

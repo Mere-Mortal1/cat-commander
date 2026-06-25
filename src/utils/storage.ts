@@ -9,7 +9,13 @@ const STREAK_KEY = 'cat-commander-streak';
 export const storage = {
   getMocks: (): MockTest[] => {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    try {
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   },
 
   setMocks: (mocks: MockTest[]): void => {
@@ -39,7 +45,13 @@ export const storage = {
   // Question Attempts
   getAttempts: (): QuestionAttempt[] => {
     const data = localStorage.getItem(ATTEMPTS_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    try {
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   },
 
   setAttempts: (attempts: QuestionAttempt[]): void => {
@@ -55,7 +67,13 @@ export const storage = {
   // Practice Sessions
   getSessions: (): PracticeSession[] => {
     const data = localStorage.getItem(SESSIONS_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    try {
+      const parsed = JSON.parse(data);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
   },
 
   setSessions: (sessions: PracticeSession[]): void => {
@@ -72,7 +90,11 @@ export const storage = {
   getStreakData: (): StreakData => {
     const data = localStorage.getItem(STREAK_KEY);
     if (data) {
-      return JSON.parse(data);
+      try {
+        return JSON.parse(data);
+      } catch {
+        // fall through to default
+      }
     }
     return {
       currentStreak: 0,
