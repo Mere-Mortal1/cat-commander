@@ -1,5 +1,6 @@
 import { MockTest } from '../types';
 import { analytics } from '../utils/analytics';
+import EmptyState from './EmptyState';
 import { Lightbulb, TrendingUp, AlertCircle, CheckCircle, Target } from 'lucide-react';
 
 interface InsightsProps {
@@ -12,17 +13,12 @@ export default function Insights({ mocks, goal }: InsightsProps) {
 
   if (mocks.length === 0) {
     return (
-      <div className="text-center py-20 animate-fade-in">
-        <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-yellow-100 to-orange-100 dark:from-yellow-900/30 dark:to-orange-900/30 flex items-center justify-center">
-          <Lightbulb className="w-12 h-12 text-yellow-500 dark:text-yellow-400" />
-        </div>
-        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-          No insights yet
-        </h3>
-        <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
-          Add at least 3 mock tests to unlock personalized insights and recommendations
-        </p>
-      </div>
+      <EmptyState
+        icon={Lightbulb}
+        title="No insights yet"
+        description="Add at least 3 mock tests to unlock personalized insights and recommendations"
+        iconGradient="from-yellow-100 to-orange-100 dark:from-yellow-900/30 dark:to-orange-900/30"
+      />
     );
   }
 

@@ -8,16 +8,6 @@ export interface MockTest {
   percentile: number;
 }
 
-export interface MockTest {
-  id: string;
-  date: string;
-  varcScore: number;
-  dilrScore: number;
-  qaScore: number;
-  overallScore: number;
-  percentile: number;
-}
-
 export interface SectionalMock {
   id: string;
   date: string;
@@ -25,8 +15,6 @@ export interface SectionalMock {
   score: number;
   percentile: number;
 }
-
-export interface SectionStats {
 
 export interface SectionStats {
   section: 'VARC' | 'DILR' | 'QA';

@@ -2,34 +2,27 @@ import { useMemo } from 'react';
 import { storage } from '../utils/storage';
 import { TopicPerformance } from '../types';
 import { sampleQuestions } from '../data/questions';
+import { formatTime } from '../utils/format';
+import { computeTopicAccuracy } from '../utils/topicAnalysis';
+import EmptyState from './EmptyState';
 import { Target, TrendingUp, TrendingDown, Clock, CheckCircle, Award } from 'lucide-react';
 
 export default function PerformanceDashboard() {
   const attempts = storage.getAttempts();
   const sessions = storage.getSessions();
 
-  const topicPerformance = useMemo(() => {
-    const performanceMap: Record<string, TopicPerformance> = {};
-
-    sampleQuestions.forEach(q => {
-      const topicAttempts = attempts.filter(a => a.questionId === q.id);
-      const correct = topicAttempts.filter(a => a.isCorrect).length;
-      const total = topicAttempts.length;
-      const avgTime = total > 0 ? topicAttempts.reduce((sum, a) => sum + a.timeSpent, 0) / total : 0;
-      const lastAttempted = topicAttempts.length > 0 ? topicAttempts[topicAttempts.length - 1].timestamp : '';
-
-      performanceMap[q.topic] = {
-        topic: q.topic,
-        section: q.section,
-        totalAttempted: total,
-        correct,
-        accuracy: total > 0 ? (correct / total) * 100 : 0,
-        averageTime: avgTime,
-        lastAttempted,
-      };
-    });
-
-    return Object.values(performanceMap).filter(p => p.totalAttempted > 0);
+  const topicPerformance = useMemo((): TopicPerformance[] => {
+    return computeTopicAccuracy(sampleQuestions, attempts)
+      .filter(p => p.count > 0)
+      .map(p => ({
+        topic: p.topic as TopicPerformance['topic'],
+        section: p.section as TopicPerformance['section'],
+        totalAttempted: p.count,
+        correct: p.correct,
+        accuracy: p.accuracy,
+        averageTime: p.avgTime,
+        lastAttempted: p.lastAttempted,
+      }));
   }, [attempts]);
 
   const overallStats = useMemo(() => {
@@ -59,25 +52,13 @@ export default function PerformanceDashboard() {
       .slice(0, 3);
   }, [topicPerformance]);
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = Math.round(seconds % 60);
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
   if (attempts.length === 0) {
     return (
-      <div className="text-center py-20 animate-fade-in">
-        <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-100 to-accent-100 dark:from-primary-900/30 dark:to-accent-900/30 flex items-center justify-center">
-          <Target className="w-12 h-12 text-primary-500 dark:text-primary-400" />
-        </div>
-        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-          No performance data yet
-        </h3>
-        <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
-          Start practicing questions to track your performance and unlock insights
-        </p>
-      </div>
+      <EmptyState
+        icon={Target}
+        title="No performance data yet"
+        description="Start practicing questions to track your performance and unlock insights"
+      />
     );
   }
 

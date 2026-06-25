@@ -1,5 +1,8 @@
 import { MockTest } from '../types';
 import { analytics } from '../utils/analytics';
+import { CHART_TOOLTIP_STYLE } from '../utils/constants';
+import EmptyState from './EmptyState';
+import { BarChart3 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
 interface AnalyticsProps {
@@ -12,19 +15,11 @@ export default function Analytics({ mocks }: AnalyticsProps) {
 
   if (mocks.length === 0) {
     return (
-      <div className="text-center py-20 animate-fade-in">
-        <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-100 to-accent-100 dark:from-primary-900/30 dark:to-accent-900/30 flex items-center justify-center">
-          <svg className="w-12 h-12 text-primary-500 dark:text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        </div>
-        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-          No analytics yet
-        </h3>
-        <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
-          Add mock tests to unlock detailed analytics and performance insights
-        </p>
-      </div>
+      <EmptyState
+        icon={BarChart3}
+        title="No analytics yet"
+        description="Add mock tests to unlock detailed analytics and performance insights"
+      />
     );
   }
 
@@ -113,18 +108,7 @@ export default function Analytics({ mocks }: AnalyticsProps) {
                 domain={[0, 100]}
                 tick={{ fill: 'currentColor' }}
               />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(0, 0, 0, 0.1)',
-                  borderRadius: '12px',
-                  color: '#1F2937',
-                  boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
-                }}
-                itemStyle={{ color: '#1F2937' }}
-                labelStyle={{ color: '#6B7280' }}
-              />
+              <Tooltip {...CHART_TOOLTIP_STYLE} />
               <Line 
                 type="monotone" 
                 dataKey="percentile" 
@@ -167,18 +151,7 @@ export default function Analytics({ mocks }: AnalyticsProps) {
                 domain={[0, 100]}
                 tick={{ fill: 'currentColor' }}
               />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(0, 0, 0, 0.1)',
-                  borderRadius: '12px',
-                  color: '#1F2937',
-                  boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
-                }}
-                itemStyle={{ color: '#1F2937' }}
-                labelStyle={{ color: '#6B7280' }}
-              />
+              <Tooltip {...CHART_TOOLTIP_STYLE} />
               <Legend />
               <Line 
                 type="monotone" 

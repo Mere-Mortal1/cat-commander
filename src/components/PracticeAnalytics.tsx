@@ -1,6 +1,9 @@
 import { useMemo } from 'react';
 import { storage } from '../utils/storage';
 import { sampleQuestions } from '../data/questions';
+import { computeTopicAccuracy, getSectionAccuracy } from '../utils/topicAnalysis';
+import { PRIORITY_COLORS, DEFAULT_PRIORITY_COLOR, CHART_TOOLTIP_STYLE_ALT } from '../utils/constants';
+import EmptyState from './EmptyState';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { TrendingUp, Flame, Target, ArrowUpRight, ArrowDownRight } from 'lucide-react';
 
@@ -9,26 +12,9 @@ export default function PracticeAnalytics() {
   const sessions = storage.getSessions();
 
   const topicHeatmapData = useMemo(() => {
-    const heatmap: Record<string, { accuracy: number; count: number }> = {};
-
-    sampleQuestions.forEach(q => {
-      const topicAttempts = attempts.filter(a => a.questionId === q.id);
-      const correct = topicAttempts.filter(a => a.isCorrect).length;
-      const total = topicAttempts.length;
-      
-      if (total > 0) {
-        heatmap[q.topic] = {
-          accuracy: (correct / total) * 100,
-          count: total,
-        };
-      }
-    });
-
-    return Object.entries(heatmap).map(([topic, data]) => ({
-      topic,
-      accuracy: data.accuracy,
-      count: data.count,
-    }));
+    return computeTopicAccuracy(sampleQuestions, attempts)
+      .filter(t => t.count > 0)
+      .map(t => ({ topic: t.topic, accuracy: t.accuracy, count: t.count }));
   }, [attempts]);
 
   const improvementTrend = useMemo(() => {
@@ -60,28 +46,13 @@ export default function PracticeAnalytics() {
     return 'from-red-400 to-red-600';
   };
 
-  const getPriorityColor = (priority: string) => {
-    switch (priority) {
-      case 'High': return 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400';
-      case 'Medium': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400';
-      case 'Low': return 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400';
-      default: return 'bg-gray-100 text-gray-700 dark:bg-gray-900/30 dark:text-gray-400';
-    }
-  };
-
   if (attempts.length === 0) {
     return (
-      <div className="text-center py-20 animate-fade-in">
-        <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-100 to-accent-100 dark:from-primary-900/30 dark:to-accent-900/30 flex items-center justify-center">
-          <TrendingUp className="w-12 h-12 text-primary-500 dark:text-primary-400" />
-        </div>
-        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-          No analytics yet
-        </h3>
-        <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
-          Practice more questions to unlock detailed analytics and insights
-        </p>
-      </div>
+      <EmptyState
+        icon={TrendingUp}
+        title="No analytics yet"
+        description="Practice more questions to unlock detailed analytics and insights"
+      />
     );
   }
 
@@ -172,15 +143,7 @@ export default function PracticeAnalytics() {
                   className="text-gray-600 dark:text-gray-400"
                   stroke="currentColor"
                 />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                    border: '1px solid #e5e7eb',
-                    borderRadius: '0.75rem',
-                    boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                  }}
-                  itemStyle={{ color: '#1f2937' }}
-                />
+                <Tooltip {...CHART_TOOLTIP_STYLE_ALT} />
                 <Bar dataKey="accuracy" fill="url(#gradient)" radius={[4, 4, 0, 0]}>
                   {improvementTrend.map((entry, index) => (
                     <Cell 
@@ -239,7 +202,7 @@ export default function PracticeAnalytics() {
                 </div>
                 <div className="flex items-center space-x-3">
                   <span
-                    className={`px-3 py-1 text-xs font-medium rounded-lg ${getPriorityColor(item.priority)}`}
+                    className={`px-3 py-1 text-xs font-medium rounded-lg ${PRIORITY_COLORS[item.priority] || DEFAULT_PRIORITY_COLOR}`}
                   >
                     {item.priority} Priority
                   </span>
@@ -271,20 +234,7 @@ export default function PracticeAnalytics() {
             </h4>
           </div>
           <p className="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-500 bg-clip-text text-transparent mb-2">
-            {(() => {
-              const sectionAccuracy = {
-                VARC: topicHeatmapData.filter(t => sampleQuestions.find(q => q.topic === t.topic)?.section === 'VARC'),
-                DILR: topicHeatmapData.filter(t => sampleQuestions.find(q => q.topic === t.topic)?.section === 'DILR'),
-                QA: topicHeatmapData.filter(t => sampleQuestions.find(q => q.topic === t.topic)?.section === 'QA'),
-              };
-              
-              const avgAcc = Object.entries(sectionAccuracy).map(([section, topics]) => ({
-                section,
-                avg: topics.length > 0 ? topics.reduce((sum, t) => sum + t.accuracy, 0) / topics.length : 0,
-              })).sort((a, b) => b.avg - a.avg)[0];
-              
-              return avgAcc ? avgAcc.section : 'N/A';
-            })()}
+            {getSectionAccuracy(topicHeatmapData, sampleQuestions).sort((a, b) => b.avg - a.avg)[0]?.section ?? 'N/A'}
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Keep practicing to maintain this strength
@@ -301,20 +251,7 @@ export default function PracticeAnalytics() {
             </h4>
           </div>
           <p className="text-3xl font-bold bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent mb-2">
-            {(() => {
-              const sectionAccuracy = {
-                VARC: topicHeatmapData.filter(t => sampleQuestions.find(q => q.topic === t.topic)?.section === 'VARC'),
-                DILR: topicHeatmapData.filter(t => sampleQuestions.find(q => q.topic === t.topic)?.section === 'DILR'),
-                QA: topicHeatmapData.filter(t => sampleQuestions.find(q => q.topic === t.topic)?.section === 'QA'),
-              };
-              
-              const avgAcc = Object.entries(sectionAccuracy).map(([section, topics]) => ({
-                section,
-                avg: topics.length > 0 ? topics.reduce((sum, t) => sum + t.accuracy, 0) / topics.length : 0,
-              })).sort((a, b) => a.avg - b.avg)[0];
-              
-              return avgAcc ? avgAcc.section : 'N/A';
-            })()}
+            {getSectionAccuracy(topicHeatmapData, sampleQuestions).sort((a, b) => a.avg - b.avg)[0]?.section ?? 'N/A'}
           </p>
           <p className="text-sm text-gray-600 dark:text-gray-400">
             Dedicate more time to improve this section

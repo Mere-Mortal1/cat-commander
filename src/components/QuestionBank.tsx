@@ -1,18 +1,13 @@
 import { useState } from 'react';
 import { Question, Section, Topic } from '../types';
 import { sampleQuestions, getQuestionsByTopic, getQuestionsBySection } from '../data/questions';
+import { DIFFICULTY_COLORS } from '../utils/constants';
 import { BookOpen, Filter, ChevronDown, ChevronRight } from 'lucide-react';
 
 const SECTION_TOPICS: Record<Section, Topic[]> = {
   VARC: ['Reading Comprehension', 'Para Jumbles', 'Para Summary', 'Odd One Out'],
   DILR: ['Arrangements', 'Games and Tournaments', 'Venn Diagrams', 'Caselets'],
   QA: ['Arithmetic', 'Algebra', 'Geometry', 'Number System', 'Modern Math'],
-};
-
-const DIFFICULTY_COLORS: Record<string, string> = {
-  Easy: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  Medium: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  Hard: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
 };
 
 interface QuestionBankProps {

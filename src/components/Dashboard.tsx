@@ -1,5 +1,7 @@
 import { MockTest } from '../types';
 import { analytics } from '../utils/analytics';
+import { CHART_TOOLTIP_STYLE } from '../utils/constants';
+import EmptyState from './EmptyState';
 import { TrendingUp, TrendingDown, Minus, Calendar, Trash2 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -14,17 +16,11 @@ export default function Dashboard({ mocks, onDelete }: DashboardProps) {
 
   if (mocks.length === 0) {
     return (
-      <div className="text-center py-20 animate-fade-in">
-        <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-100 to-accent-100 dark:from-primary-900/30 dark:to-accent-900/30 flex items-center justify-center">
-          <Calendar className="w-12 h-12 text-primary-500 dark:text-primary-400" />
-        </div>
-        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-          No mock tests yet
-        </h3>
-        <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
-          Add your first mock test to start tracking your progress and unlock powerful insights
-        </p>
-      </div>
+      <EmptyState
+        icon={Calendar}
+        title="No mock tests yet"
+        description="Add your first mock test to start tracking your progress and unlock powerful insights"
+      />
     );
   }
 
@@ -101,18 +97,7 @@ export default function Dashboard({ mocks, onDelete }: DashboardProps) {
                 domain={[0, 100]}
                 tick={{ fill: 'currentColor' }}
               />
-              <Tooltip 
-                contentStyle={{ 
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  backdropFilter: 'blur(10px)',
-                  border: '1px solid rgba(0, 0, 0, 0.1)',
-                  borderRadius: '12px',
-                  color: '#1F2937',
-                  boxShadow: '0 10px 40px rgba(0, 0, 0, 0.1)',
-                }}
-                itemStyle={{ color: '#1F2937' }}
-                labelStyle={{ color: '#6B7280' }}
-              />
+              <Tooltip {...CHART_TOOLTIP_STYLE} />
               <Line 
                 type="monotone" 
                 dataKey="percentile" 
