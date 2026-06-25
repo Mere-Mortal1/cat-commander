@@ -1,13 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Question, QuestionAttempt } from '../types';
 import { storage } from '../utils/storage';
+import { formatTime } from '../utils/format';
+import { DIFFICULTY_COLORS } from '../utils/constants';
 import { Clock, CheckCircle, XCircle, ArrowRight, ArrowLeft, Lightbulb } from 'lucide-react';
-
-const DIFFICULTY_COLORS: Record<string, string> = {
-  Easy: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
-  Medium: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-  Hard: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
-};
 
 interface PracticeModeProps {
   questions: Question[];
@@ -35,12 +31,6 @@ export default function PracticeMode({ questions, onComplete, onExit }: Practice
     return () => clearInterval(timer);
   }, []);
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
-
   const handleSubmit = () => {
     if (selectedAnswer === null) return;
 
@@ -61,19 +51,23 @@ export default function PracticeMode({ questions, onComplete, onExit }: Practice
     storage.updateStreak(1);
   };
 
+  const saveSession = () => {
+    if (attempts.length === 0) return;
+    const session = {
+      id: Date.now().toString(),
+      topic: currentQuestion.topic,
+      questions: attempts,
+      startTime: sessionStartTime,
+      endTime: new Date().toISOString(),
+      totalAccuracy: (attempts.filter(a => a.isCorrect).length / attempts.length) * 100,
+      averageTime: attempts.reduce((sum, a) => sum + a.timeSpent, 0) / attempts.length,
+    };
+    storage.addSession(session);
+  };
+
   const handleNext = () => {
     if (isLastQuestion) {
-      // Save session
-      const session = {
-        id: Date.now().toString(),
-        topic: currentQuestion.topic,
-        questions: attempts,
-        startTime: sessionStartTime,
-        endTime: new Date().toISOString(),
-        totalAccuracy: (attempts.filter(a => a.isCorrect).length / attempts.length) * 100,
-        averageTime: attempts.reduce((sum, a) => sum + a.timeSpent, 0) / attempts.length,
-      };
-      storage.addSession(session);
+      saveSession();
       onComplete();
     } else {
       setCurrentIndex(prev => prev + 1);
@@ -93,18 +87,7 @@ export default function PracticeMode({ questions, onComplete, onExit }: Practice
   };
 
   const handleExit = () => {
-    if (attempts.length > 0) {
-      const session = {
-        id: Date.now().toString(),
-        topic: currentQuestion.topic,
-        questions: attempts,
-        startTime: sessionStartTime,
-        endTime: new Date().toISOString(),
-        totalAccuracy: (attempts.filter(a => a.isCorrect).length / attempts.length) * 100,
-        averageTime: attempts.reduce((sum, a) => sum + a.timeSpent, 0) / attempts.length,
-      };
-      storage.addSession(session);
-    }
+    saveSession();
     onExit();
   };
 

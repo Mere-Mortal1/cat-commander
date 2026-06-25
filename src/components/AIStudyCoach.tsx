@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 import { storage } from '../utils/storage';
 import { sampleQuestions } from '../data/questions';
+import { computeTopicAccuracy } from '../utils/topicAnalysis';
+import EmptyState from './EmptyState';
 import { Brain, Target, TrendingUp, BookOpen, Clock, Award, Lightbulb, CheckCircle, AlertTriangle } from 'lucide-react';
 
 export default function AIStudyCoach() {
@@ -47,26 +49,16 @@ export default function AIStudyCoach() {
     };
   }, [mocks]);
 
-  // Topic-wise Accuracy Analysis
   const topicAnalysis = useMemo(() => {
-    const topicMap: Record<string, { correct: number; total: number; section: string }> = {};
-
-    sampleQuestions.forEach(q => {
-      const topicAttempts = attempts.filter(a => a.questionId === q.id);
-      const correct = topicAttempts.filter(a => a.isCorrect).length;
-      const total = topicAttempts.length;
-
-      if (total > 0) {
-        topicMap[q.topic] = { correct, total, section: q.section };
-      }
-    });
-
-    return Object.entries(topicMap).map(([topic, data]) => ({
-      topic,
-      accuracy: (data.correct / data.total) * 100,
-      section: data.section,
-      attempts: data.total,
-    })).sort((a, b) => a.accuracy - b.accuracy);
+    return computeTopicAccuracy(sampleQuestions, attempts)
+      .filter(t => t.count > 0)
+      .map(t => ({
+        topic: t.topic,
+        accuracy: t.accuracy,
+        section: t.section,
+        attempts: t.count,
+      }))
+      .sort((a, b) => a.accuracy - b.accuracy);
   }, [attempts]);
 
   // Weakness Identification
@@ -222,17 +214,11 @@ export default function AIStudyCoach() {
 
   if (mocks.length === 0 && attempts.length === 0) {
     return (
-      <div className="text-center py-20 animate-fade-in">
-        <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-primary-100 to-accent-100 dark:from-primary-900/30 dark:to-accent-900/30 flex items-center justify-center">
-          <Brain className="w-12 h-12 text-primary-500 dark:text-primary-400" />
-        </div>
-        <h3 className="text-2xl font-semibold text-gray-900 dark:text-white mb-3">
-          AI Coach needs data
-        </h3>
-        <p className="text-gray-600 dark:text-gray-400 max-w-md mx-auto">
-          Take mock tests or practice questions to get personalized AI coaching
-        </p>
-      </div>
+      <EmptyState
+        icon={Brain}
+        title="AI Coach needs data"
+        description="Take mock tests or practice questions to get personalized AI coaching"
+      />
     );
   }
 
@@ -365,7 +351,7 @@ export default function AIStudyCoach() {
           </div>
 
           <div className="space-y-3">
-            {weaknesses.map((weakness, index) => (
+            {weaknesses.map((weakness) => (
               <div
                 key={weakness.topic}
                 className="p-4 bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-xl border border-red-200/50 dark:border-red-700/50"

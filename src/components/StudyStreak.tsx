@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { storage } from '../utils/storage';
+import { CHART_TOOLTIP_STYLE_ALT } from '../utils/constants';
 import { Flame, Calendar, TrendingUp, Award, Target } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
@@ -171,15 +172,7 @@ export default function StudyStreak() {
                 className="text-gray-600 dark:text-gray-400"
                 stroke="currentColor"
               />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                  border: '1px solid #e5e7eb',
-                  borderRadius: '0.75rem',
-                  boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
-                }}
-                itemStyle={{ color: '#1f2937' }}
-              />
+              <Tooltip {...CHART_TOOLTIP_STYLE_ALT} />
               <Line 
                 type="monotone" 
                 dataKey="questions" 
