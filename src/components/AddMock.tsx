@@ -34,11 +34,13 @@ export default function AddMock({ onAdd }: AddMockProps) {
     onAdd(mock);
     setFormData({
       date: new Date().toISOString().split('T')[0],
+      section: 'VARC',
       varcScore: '',
       dilrScore: '',
       qaScore: '',
       overallScore: '',
       percentile: '',
+      sectionalScore: '',
     });
   };
 

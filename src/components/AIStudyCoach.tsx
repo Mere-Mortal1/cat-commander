@@ -28,8 +28,10 @@ export default function AIStudyCoach() {
     const getTrend = (scores: number[]) => {
       if (scores.length < 2) return 'stable';
       const recent = scores.slice(-3);
+      const earlier = scores.slice(0, -3);
+      if (earlier.length === 0) return 'stable';
       const avgRecent = recent.reduce((a, b) => a + b, 0) / recent.length;
-      const avgEarlier = scores.slice(0, -3).reduce((a, b) => a + b, 0) / (scores.length - 3);
+      const avgEarlier = earlier.reduce((a, b) => a + b, 0) / earlier.length;
       if (avgRecent > avgEarlier + 2) return 'improving';
       if (avgRecent < avgEarlier - 2) return 'declining';
       return 'stable';
@@ -365,7 +367,7 @@ export default function AIStudyCoach() {
           </div>
 
           <div className="space-y-3">
-            {weaknesses.map((weakness, index) => (
+            {weaknesses.map((weakness) => (
               <div
                 key={weakness.topic}
                 className="p-4 bg-gradient-to-r from-red-50 to-orange-50 dark:from-red-900/20 dark:to-orange-900/20 rounded-xl border border-red-200/50 dark:border-red-700/50"

@@ -69,12 +69,27 @@ function App() {
 
     const reader = new FileReader();
     reader.onload = (event) => {
-      const content = event.target?.result as string;
-      const importedMocks = csv.import(content);
-      if (importedMocks.length > 0) {
-        storage.setMocks(importedMocks);
-        setMocks(importedMocks);
+      const content = event.target?.result;
+      if (typeof content !== 'string') {
+        alert('Failed to read file contents.');
+        return;
       }
+      const result = csv.import(content);
+      if (result.mocks.length > 0) {
+        storage.setMocks(result.mocks);
+        setMocks(result.mocks);
+        if (result.skippedRows > 0) {
+          alert(`Imported ${result.mocks.length} mocks. ${result.skippedRows} row(s) were skipped due to invalid data.`);
+        }
+      } else if (result.errors.length > 0) {
+        alert(`Import failed: ${result.errors[0]}`);
+      } else {
+        alert('No valid mock data found in the CSV file.');
+      }
+    };
+    reader.onerror = () => {
+      alert('Failed to read the file. Please try again.');
+      console.error('FileReader error:', reader.error);
     };
     reader.readAsText(file);
     e.target.value = '';

@@ -9,11 +9,21 @@ const STREAK_KEY = 'cat-commander-streak';
 export const storage = {
   getMocks: (): MockTest[] => {
     const data = localStorage.getItem(STORAGE_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      console.error('Failed to parse mocks from localStorage:', e);
+      return [];
+    }
   },
 
   setMocks: (mocks: MockTest[]): void => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(mocks));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(mocks));
+    } catch (e) {
+      console.error('Failed to save mocks to localStorage:', e);
+    }
   },
 
   addMock: (mock: MockTest): void => {
@@ -29,21 +39,37 @@ export const storage = {
 
   getGoal: (): number => {
     const data = localStorage.getItem(GOAL_KEY);
-    return data ? parseFloat(data) : 99.9;
+    if (!data) return 99.9;
+    const parsed = parseFloat(data);
+    return isNaN(parsed) ? 99.9 : parsed;
   },
 
   setGoal: (goal: number): void => {
-    localStorage.setItem(GOAL_KEY, goal.toString());
+    try {
+      localStorage.setItem(GOAL_KEY, goal.toString());
+    } catch (e) {
+      console.error('Failed to save goal to localStorage:', e);
+    }
   },
 
   // Question Attempts
   getAttempts: (): QuestionAttempt[] => {
     const data = localStorage.getItem(ATTEMPTS_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      console.error('Failed to parse attempts from localStorage:', e);
+      return [];
+    }
   },
 
   setAttempts: (attempts: QuestionAttempt[]): void => {
-    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
+    try {
+      localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(attempts));
+    } catch (e) {
+      console.error('Failed to save attempts to localStorage:', e);
+    }
   },
 
   addAttempt: (attempt: QuestionAttempt): void => {
@@ -55,11 +81,21 @@ export const storage = {
   // Practice Sessions
   getSessions: (): PracticeSession[] => {
     const data = localStorage.getItem(SESSIONS_KEY);
-    return data ? JSON.parse(data) : [];
+    if (!data) return [];
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      console.error('Failed to parse sessions from localStorage:', e);
+      return [];
+    }
   },
 
   setSessions: (sessions: PracticeSession[]): void => {
-    localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+    try {
+      localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+    } catch (e) {
+      console.error('Failed to save sessions to localStorage:', e);
+    }
   },
 
   addSession: (session: PracticeSession): void => {
@@ -71,20 +107,28 @@ export const storage = {
   // Streak Data
   getStreakData: (): StreakData => {
     const data = localStorage.getItem(STREAK_KEY);
-    if (data) {
-      return JSON.parse(data);
-    }
-    return {
+    const defaultStreak: StreakData = {
       currentStreak: 0,
       longestStreak: 0,
       questionsSolvedToday: 0,
       lastActiveDate: '',
       weeklyProgress: [],
     };
+    if (!data) return defaultStreak;
+    try {
+      return JSON.parse(data);
+    } catch (e) {
+      console.error('Failed to parse streak data from localStorage:', e);
+      return defaultStreak;
+    }
   },
 
   setStreakData: (streakData: StreakData): void => {
-    localStorage.setItem(STREAK_KEY, JSON.stringify(streakData));
+    try {
+      localStorage.setItem(STREAK_KEY, JSON.stringify(streakData));
+    } catch (e) {
+      console.error('Failed to save streak data to localStorage:', e);
+    }
   },
 
   updateStreak: (questionsSolved: number): StreakData => {
