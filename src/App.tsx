@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Moon, Sun, Target, Plus, BarChart3, FileDown, FileUp, Trash2, BookOpen, TrendingUp, Flame } from 'lucide-react';
+import { Moon, Sun, Target, Plus, BarChart3, FileDown, FileUp, Trash2, BookOpen, TrendingUp, Flame, Stethoscope } from 'lucide-react';
 import { storage } from './utils/storage';
 import { csv } from './utils/csv';
 import { cn } from './utils/cn';
@@ -13,8 +13,9 @@ import PracticeMode from './components/PracticeMode';
 import PerformanceDashboard from './components/PerformanceDashboard';
 import PracticeAnalytics from './components/PracticeAnalytics';
 import StudyStreak from './components/StudyStreak';
+import MockResultsDiagnosis from './components/MockResultsDiagnosis';
 
-type Tab = 'dashboard' | 'add' | 'analytics' | 'insights' | 'questions' | 'performance' | 'practice-analytics' | 'streak';
+type Tab = 'dashboard' | 'add' | 'analytics' | 'insights' | 'diagnosis' | 'questions' | 'performance' | 'practice-analytics' | 'streak';
 
 function App() {
   const [mocks, setMocks] = useState<MockTest[]>([]);
@@ -115,6 +116,7 @@ function App() {
     { id: 'add' as Tab, label: 'Add Mock', icon: Plus },
     { id: 'analytics' as Tab, label: 'Mock Analytics', icon: BarChart3 },
     { id: 'insights' as Tab, label: 'Insights', icon: Target },
+    { id: 'diagnosis' as Tab, label: 'Diagnosis', icon: Stethoscope },
     { id: 'questions' as Tab, label: 'Question Bank', icon: BookOpen },
     { id: 'performance' as Tab, label: 'Performance', icon: TrendingUp },
     { id: 'practice-analytics' as Tab, label: 'Practice Analytics', icon: BarChart3 },
@@ -294,6 +296,9 @@ function App() {
               {activeTab === 'add' && <AddMock onAdd={handleAddMock} />}
               {activeTab === 'analytics' && <Analytics mocks={mocks} />}
               {activeTab === 'insights' && <Insights mocks={mocks} goal={goal} />}
+              {activeTab === 'diagnosis' && (
+                <MockResultsDiagnosis mocks={mocks} goal={goal} />
+              )}
               {activeTab === 'questions' && (
                 <QuestionBank onStartPractice={handleStartPractice} />
               )}
