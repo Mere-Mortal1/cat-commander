@@ -45,7 +45,7 @@ export default function PracticeMode({ questions, onComplete, onExit }: Practice
     if (selectedAnswer === null) return;
 
     const attempt: QuestionAttempt = {
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       questionId: currentQuestion.id,
       selectedAnswer,
       isCorrect,
@@ -65,7 +65,7 @@ export default function PracticeMode({ questions, onComplete, onExit }: Practice
     if (isLastQuestion) {
       // Save session
       const session = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         topic: currentQuestion.topic,
         questions: attempts,
         startTime: sessionStartTime,
@@ -95,7 +95,7 @@ export default function PracticeMode({ questions, onComplete, onExit }: Practice
   const handleExit = () => {
     if (attempts.length > 0) {
       const session = {
-        id: Date.now().toString(),
+        id: crypto.randomUUID(),
         topic: currentQuestion.topic,
         questions: attempts,
         startTime: sessionStartTime,

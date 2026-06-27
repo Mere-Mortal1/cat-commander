@@ -40,8 +40,15 @@ export const csv = {
         percentile: parseFloat(values[5]),
       };
 
-      if (!isNaN(mock.varcScore) && !isNaN(mock.dilrScore) && !isNaN(mock.qaScore) && 
-          !isNaN(mock.overallScore) && !isNaN(mock.percentile)) {
+      const isValidNumber = (n: number) => !isNaN(n) && isFinite(n);
+      if (isValidNumber(mock.varcScore) && isValidNumber(mock.dilrScore) &&
+          isValidNumber(mock.qaScore) && isValidNumber(mock.overallScore) &&
+          isValidNumber(mock.percentile) && mock.date.length > 0) {
+        mock.varcScore = Math.max(0, Math.min(100, mock.varcScore));
+        mock.dilrScore = Math.max(0, Math.min(100, mock.dilrScore));
+        mock.qaScore = Math.max(0, Math.min(100, mock.qaScore));
+        mock.overallScore = Math.max(0, Math.min(300, mock.overallScore));
+        mock.percentile = Math.max(0, Math.min(100, mock.percentile));
         mocks.push(mock);
       }
     }
